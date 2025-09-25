@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Jet</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #f0f0f0;
+            padding: 30px;
+        }
+        h1 {
+            font-size: 24px;
+        }
+        #gameContainer {
+            margin-top: 20px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        #startButton, #cashOutButton {
+            padding: 15px 30px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        #startButton:disabled {
+            background-color: #aaa;
+        }
+        #message {
+            margin-top: 20px;
+        }
+        #prediction {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Welcome to Lucky Jet!</h1>
+
+    <div id="gameContainer">
+        <button id="startButton" onclick="startGame()">Start Game</button>
+        <button id="cashOutButton" onclick="cashOut()" style="display: none;">Cash Out</button>
+        <div id="message"></div>
+        <div id="prediction" style="display: none;"></div>
+    </div>
+
+    <script>
+        let gameStarted = false;
+        let stopTime = 0;
+        let currentTime = 0;
+        let timer;
+        let userBet = 0;
+        let gameEnded = false;
+        let predictedX = 0;  // предсказанный коэффициент
+
+        function startGame() {
+            gameStarted = true;
+            gameEnded = false;
+            currentTime = 0;
+            stopTime = Math.random() * (10 - 2) + 2; // Random stop time between 2 and 10 seconds
+            predictedX = Math.random() * (10 - 1.5) + 1.5; // Предсказание (от 1.5 до 10)
+
+            document.getElementById('startButton').disabled = true;
+            document.getElementById('cashOutButton').style.display = 'inline-block';
+            document.getElementById('message').textContent = Game started! Wait for the jet to take off...;
+
+            // Показываем предсказание
+            document.getElementById('prediction').style.display = 'block';
+            document.getElementById('prediction').textContent = Predicted X: ${predictedX.toFixed(2)};
+
+            timer = setInterval(() => {
+                currentTime += 0.1;
+                if (currentTime >= stopTime) {
+                    clearInterval(timer);
+                    if (!gameEnded) {
+                        document.getElementById('message').textContent = "💥 The jet exploded! You lost!";
+                        gameEnded = true;
+                    }
+                }
+            }, 100);
+        }
+
+        function cashOut() {
+            if (gameEnded) {
+                document.getElementById('message').textContent = "You already missed your chance!";
+                return;
+            }
+
+            gameEnded = true;
+            clearInterval(timer);
+            let winnings = Math.round(currentTime * 100); // Winnings based on how long the jet flew
+            userBet = Math.round(currentTime * 10); // Random bet (for demo purposes)
+
+            let finalX = Math.random() * (predictedX + 0.5) + 1.5; // Случайное число для коэффициента
+
+            if (finalX >= predictedX) {
+                document.getElementById('message').textContent = You cashed out at ${currentTime.toFixed(1)} seconds! You won ${winnings} coins!;
+            } else {
+                document.getElementById('message').textContent = You cashed out at ${currentTime.toFixed(1)} seconds, but the final X was ${finalX.toFixed(2)}. You lost!;
+            }
+
+            document.getElementById('cashOutButton').style.display = 'none';
+            document.getElementById('startButton').disabled = false;  // Enable start button again
+        }
+    </script>
+
+</body>
+</html>
